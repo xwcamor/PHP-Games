@@ -23,7 +23,7 @@ A centralized collection of 11 independent PHP games. Each project is kept in it
 3. Open `http://localhost/php_games/` in your browser.
 4. Select a game from the collection.
 
-Each game is an independent project and may use its own MySQL database. Before launching a game, check its folder for a README and import the SQL file in its `database/` directory when required. Database names and connection credentials are project-specific, so check the relevant PHP database configuration before running the game.
+Each game is an independent project and uses its own MySQL database. Before launching a game, check its folder for a README and import the SQL file in its `database/` directory when required. All updated database connections support the shared environment variables `PHP_GAMES_DB_HOST`, `PHP_GAMES_DB_USER`, and `PHP_GAMES_DB_PASSWORD`. Defaults are `127.0.0.1`, `root`, and an empty password (the usual Laragon local setup).
 
 ## Standalone collection
 
