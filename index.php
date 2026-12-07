@@ -2,7 +2,7 @@
 $games = [
     ['title' => 'Bomberman', 'path' => 'games/bomberman/'],
     ['title' => 'Arkanoid', 'path' => 'games/arkanoid/'],
-    ['title' => 'Pac-Man', 'path' => 'games/pacman/'],
+    ['title' => 'Pac-Man', 'path' => 'games/pacman/views/login.php'],
     ['title' => 'Ping Pong', 'path' => 'games/pinpong/'],
     ['title' => 'Sea Battle', 'path' => 'games/seabattle/'],
     ['title' => 'Sudoku', 'path' => 'games/sudoku/'],
