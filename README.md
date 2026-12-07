@@ -1,18 +1,50 @@
 # PHP Games Collection
 
-Colección centralizada de 11 juegos PHP. Cada proyecto conserva sus archivos, recursos y estructura original dentro de `games/`.
+A centralized collection of 11 independent PHP games. Each project is kept in its own folder under `games/`, preserving its original source code, assets, and project structure.
 
-## Juegos
+## Games
+
 - [Bomberman](games/bomberman/)
 - [Arkanoid](games/arkanoid/)
 - [Pac-Man](games/pacman/)
 - [Ping Pong](games/pinpong/)
-- [Batalla naval](games/seabattle/)
+- [Sea Battle](games/seabattle/)
 - [Sudoku](games/sudoku/)
 - [Flappy Bird](games/flappy/)
 - [Road Fighter](games/road_fighter/)
 - [Memorama](games/memorama/)
-- [Tres en raya](games/tic-tac-toe/)
+- [Tic-Tac-Toe](games/tic-tac-toe/)
 - [Shooter](games/shooter/)
 
-Cada juego mantiene su propio código, configuración y SQL. Revisa el README de cada carpeta antes de ejecutarlo y configura su base de datos de forma independiente.
+## Run locally
+
+1. Clone this repository into your local PHP web-server directory (for example, `www` in Laragon).
+2. Start your web server.
+3. Open `http://localhost/php_games/` in your browser.
+4. Select a game from the collection.
+
+Some games may require their own database or additional configuration. Check the files and instructions inside each game's folder before running it.
+
+## Repository structure
+
+```text
+php_games/
+├── index.php
+├── README.md
+└── games/
+    ├── bomberman/
+    ├── arkanoid/
+    ├── pacman/
+    ├── pinpong/
+    ├── seabattle/
+    ├── sudoku/
+    ├── flappy/
+    ├── road_fighter/
+    ├── memorama/
+    ├── tic-tac-toe/
+    └── shooter/
+```
+
+## Source repositories
+
+The original repositories remain separate and unchanged. This repository contains a consolidated copy of their projects.
