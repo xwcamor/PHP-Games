@@ -1,6 +1,6 @@
 <?php
 session_start();
-$conn = new mysqli('localhost', 'root', '1234', 'flappybird');
+require_once __DIR__ . '/config/database.php';
 
 $error = '';
 
