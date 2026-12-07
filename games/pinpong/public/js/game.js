@@ -37,19 +37,45 @@ let paddle2 = {
 };
 
 let pointLimit = 10; // Valor por defecto
+let gameRunning = false;
 
 document.getElementById("startGame").addEventListener("click", function () {
-  pointLimit = parseInt(document.getElementById("pointLimit").value);
+  const requestedLimit = Number.parseInt(document.getElementById("pointLimit").value, 10);
+
+  if (!Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 20) {
+    alert("El límite de puntos debe estar entre 1 y 20.");
+    return;
+  }
+
+  pointLimit = requestedLimit;
   startGame();
 });
 
+function startGame() {
+  score1 = 0;
+  score2 = 0;
+  updateScoreDisplay();
+
+  ball.x = canvas.width / 2;
+  ball.y = canvas.height / 2;
+  ball.dx = 4;
+  ball.dy = Math.random() < 0.5 ? -4 : 4;
+
+  paddle1.y = canvas.height / 2 - paddle1.height / 2;
+  paddle2.y = canvas.height / 2 - paddle2.height / 2;
+  paddle1.dy = 0;
+  paddle2.dy = 0;
+
+  gameRunning = true;
+  document.getElementById("startGame").textContent = "Reiniciar";
+}
+
 function checkWinner() {
-  if (score1 >= pointLimit) {
-    alert("¡Jugador 1 gana la ronda!");
-    startGame();
-  } else if (score2 >= pointLimit) {
-    alert("¡Jugador 2 gana la ronda!");
-    startGame();
+  if (score1 >= pointLimit || score2 >= pointLimit) {
+    gameRunning = false;
+    const winner = score1 >= pointLimit ? "Jugador 1" : "Jugador 2";
+    alert(winner + " gana la ronda!");
+    document.getElementById("startGame").textContent = "Jugar de nuevo";
   }
 }
 
@@ -164,7 +190,9 @@ document.addEventListener("keyup", (e) => {
 
 // Loop del juego
 function gameLoop() {
-  update();
+  if (gameRunning) {
+    update();
+  }
   draw();
   requestAnimationFrame(gameLoop);
 }
