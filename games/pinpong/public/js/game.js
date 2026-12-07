@@ -6,8 +6,8 @@ canvas.width = 800;
 canvas.height = 400;
 
 // Cargar efectos de sonido
-const bounceSound = new Audio("/pingpong_game/public/sounds/bounce.mp3");
-const scoreSound = new Audio("/pingpong_game/public/sounds/score.mp3");
+const bounceSound = new Audio("../../public/sounds/bounce.mp3");
+const scoreSound = new Audio("../../public/sounds/score.mp3");
 
 // Configuración de la pelota
 let ball = {
@@ -46,10 +46,10 @@ document.getElementById("startGame").addEventListener("click", function () {
 function checkWinner() {
   if (score1 >= pointLimit) {
     alert("¡Jugador 1 gana la ronda!");
-    startGame()();
+    startGame();
   } else if (score2 >= pointLimit) {
     alert("¡Jugador 2 gana la ronda!");
-    startGame()();
+    startGame();
   }
 }
 
