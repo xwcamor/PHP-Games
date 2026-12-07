@@ -1,4 +1,4 @@
-name: Temporary PHP Games validation
+name: Temporary PHP Games validation (retry after SQL correction)
 
 on:
   push:
