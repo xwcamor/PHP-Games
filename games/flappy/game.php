@@ -158,6 +158,7 @@ if (!isset($_SESSION['user_id'])) {
   <div id="game-over">
     <h2>Has perdido</h2>
     <p>Puntaje: <span id="final-score">0</span></p>
+    <p>Mejor puntaje: <span id="best-score">0</span></p>
     
     <button onclick="restartGame()">Volver a intentar</button>
   </div>
