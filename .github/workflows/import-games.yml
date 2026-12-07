@@ -40,7 +40,7 @@ jobs:
           )
           for repo in "${repos[@]}"; do
             slug="${repo#game_}"
-            echo "Importando $repo..."
+            echo "Importing $repo..."
             git clone --depth 1 "https://github.com/xwcamor/$repo.git" ".import-tmp/$repo"
             mkdir -p "games/$slug"
             cp -a ".import-tmp/$repo/." "games/$slug/"
@@ -54,22 +54,34 @@ jobs:
           cat > README.md <<'EOF'
           # PHP Games Collection
 
-          Colección centralizada de 11 juegos PHP. Cada proyecto conserva sus archivos, recursos y estructura original dentro de `games/`.
+          A centralized collection of 11 independent PHP games. Each project is kept in its own folder under `games/`, preserving its original source code, assets, and project structure.
 
-          ## Juegos
+          ## Games
+
           - [Bomberman](games/bomberman/)
           - [Arkanoid](games/arkanoid/)
           - [Pac-Man](games/pacman/)
           - [Ping Pong](games/pinpong/)
-          - [Batalla naval](games/seabattle/)
+          - [Sea Battle](games/seabattle/)
           - [Sudoku](games/sudoku/)
           - [Flappy Bird](games/flappy/)
           - [Road Fighter](games/road_fighter/)
           - [Memorama](games/memorama/)
-          - [Tres en raya](games/tic-tac-toe/)
+          - [Tic-Tac-Toe](games/tic-tac-toe/)
           - [Shooter](games/shooter/)
 
-          Cada juego mantiene su propio código, configuración y SQL. Revisa el README de cada carpeta antes de ejecutarlo y configura su base de datos de forma independiente.
+          ## Run locally
+
+          1. Clone this repository into your local PHP web-server directory (for example, `www` in Laragon).
+          2. Start your web server.
+          3. Open `http://localhost/php_games/` in your browser.
+          4. Select a game from the collection.
+
+          Some games may require their own database or additional configuration. Check the files and instructions inside each game's folder before running it.
+
+          ## Source repositories
+
+          The original repositories remain separate and unchanged. This repository contains a consolidated copy of their projects.
           EOF
 
           cat > index.php <<'PHP'
@@ -79,16 +91,16 @@ jobs:
               ['title' => 'Arkanoid', 'path' => 'games/arkanoid/'],
               ['title' => 'Pac-Man', 'path' => 'games/pacman/'],
               ['title' => 'Ping Pong', 'path' => 'games/pinpong/'],
-              ['title' => 'Batalla naval', 'path' => 'games/seabattle/'],
+              ['title' => 'Sea Battle', 'path' => 'games/seabattle/'],
               ['title' => 'Sudoku', 'path' => 'games/sudoku/'],
               ['title' => 'Flappy Bird', 'path' => 'games/flappy/'],
               ['title' => 'Road Fighter', 'path' => 'games/road_fighter/'],
               ['title' => 'Memorama', 'path' => 'games/memorama/'],
-              ['title' => 'Tres en raya', 'path' => 'games/tic-tac-toe/'],
+              ['title' => 'Tic-Tac-Toe', 'path' => 'games/tic-tac-toe/'],
               ['title' => 'Shooter', 'path' => 'games/shooter/'],
           ];
           ?><!doctype html>
-          <html lang="es">
+          <html lang="en">
           <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -104,15 +116,15 @@ jobs:
             </style>
           </head>
           <body><main>
-            <header><h1>🎮 PHP Games</h1><p>Una colección de juegos web independientes.</p></header>
+            <header><h1>🎮 PHP Games</h1><p>A collection of independent web games.</p></header>
             <section class="grid">
               <?php foreach ($games as $game): ?>
                 <a class="card" href="<?= htmlspecialchars($game['path'], ENT_QUOTES, 'UTF-8') ?>">
-                  <div class="emoji">🕹️</div><h2><?= htmlspecialchars($game['title'], ENT_QUOTES, 'UTF-8') ?></h2><span>Abrir proyecto →</span>
+                  <div class="emoji">🕹️</div><h2><?= htmlspecialchars($game['title'], ENT_QUOTES, 'UTF-8') ?></h2><span>Open game →</span>
                 </a>
               <?php endforeach; ?>
             </section>
-            <footer>11 proyectos PHP independientes · Código y recursos originales</footer>
+            <footer>11 independent PHP projects · Original code and assets</footer>
           </main></body></html>
           PHP
 
@@ -122,7 +134,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md index.php games
           if git diff --cached --quiet; then
-            echo "No hay cambios para guardar."
+            echo "No changes to commit."
           else
             git commit -m "Import 11 PHP games into organized collection"
             git push
