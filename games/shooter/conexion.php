@@ -1,26 +1,18 @@
 <?php
-// Configuración de la base de datos
-$servername = "localhost"; // Generalmente "localhost" para XAMPP/WAMP
-$username_db = "root";    // Usuario por defecto de MySQL en XAMPP/WAMP
-$password_db = "";        // Contraseña por defecto de MySQL en XAMPP/WAMP (vacío)
-$dbname = "juegos"; // ¡IMPORTANTE: Reemplaza esto con el nombre real de tu base de datos!
+declare(strict_types=1);
 
-// Habilitar reporte de errores para depuración (QUITAR EN PRODUCCIÓN)
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// Crear conexión
-$conn = new mysqli($servername, $username_db, $password_db, $dbname);
+$servername = getenv('PHP_GAMES_DB_HOST') ?: '127.0.0.1';
+$usernameDb = getenv('PHP_GAMES_DB_USER') ?: 'root';
+$passwordDb = getenv('PHP_GAMES_DB_PASSWORD') ?: '';
+$dbname = 'juegos';
 
-// Verificar conexión
-if ($conn->connect_error) {
-    // Esto mostrará el error exacto de conexión
-    die("Error de conexión a la base de datos: " . $conn->connect_error);
+try {
+    $conn = new mysqli($servername, $usernameDb, $passwordDb, $dbname);
+    $conn->set_charset('utf8mb4');
+} catch (mysqli_sql_exception $exception) {
+    error_log('Shooter database connection failed: ' . $exception->getMessage());
+    http_response_code(500);
+    exit('Database connection failed. Check the Shooter database settings.');
 }
-
-// Opcional: Establecer el conjunto de caracteres a utf8 para evitar problemas con tildes y ñ
-$conn->set_charset("utf8");
-
-// Si la conexión es exitosa, no se mostrará nada aquí
-?>
