@@ -2,7 +2,7 @@
 header('Content-Type: application/json');
 
 // Conexión directa a la base de datos
-$mysqli = new mysqli("localhost", "root", "1234", "flappybird");
+require_once __DIR__ . '/config/database.php';
 
 if ($mysqli->connect_error) {
     http_response_code(500);
