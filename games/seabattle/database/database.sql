@@ -1,32 +1,28 @@
+CREATE DATABASE IF NOT EXISTS seabattle_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
 
-CREATE DATABASE IF NOT EXISTS seabatle_game CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE seabatle_game;
+USE seabattle_db;
 
--- Tabla de usuarios
 CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Tabla de partidas
 CREATE TABLE IF NOT EXISTS games (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    status ENUM('ongoing', 'won', 'lost') DEFAULT 'ongoing',
-    score INT DEFAULT 0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
--- Tabla de disparos (si se desea guardar historial de jugadas)
-CREATE TABLE IF NOT EXISTS shots (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    game_id INT NOT NULL,
-    position VARCHAR(10) NOT NULL,
-    result ENUM('hit', 'miss') NOT NULL,
-    shot_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE CASCADE
-);
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    status ENUM('setup', 'playing', 'player_won', 'opponent_won') NOT NULL DEFAULT 'setup',
+    player_board LONGTEXT NULL,
+    opponent_board LONGTEXT NULL,
+    player_shots LONGTEXT NULL,
+    opponent_shots LONGTEXT NULL,
+    current_turn ENUM('player', 'opponent', 'none') NOT NULL DEFAULT 'player',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_games_user_status_updated (user_id, status, updated_at),
+    CONSTRAINT fk_seabattle_games_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
