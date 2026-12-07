@@ -38,7 +38,7 @@ CREATE TABLE `usuarios` (
   `nombre` varchar(50) NOT NULL,
   `nombre_usuario` varchar(50) NOT NULL,
   `contrasena` text NOT NULL,
-  `avatar` varchar(255) DEFAULT '/pingpong_game/public/images/default_avatar.png',
+  `avatar` varchar(255) DEFAULT '../../public/images/default_avatar.png',
   `victorias` int(11) DEFAULT 0,
   `derrotas` int(11) DEFAULT 0,
   `partidas_jugadas` int(11) DEFAULT 0
@@ -49,10 +49,10 @@ CREATE TABLE `usuarios` (
 --
 
 INSERT INTO `usuarios` (`id`, `nombre`, `nombre_usuario`, `contrasena`, `avatar`, `victorias`, `derrotas`, `partidas_jugadas`) VALUES
-(1, 'Juan', 'juan123', '$2y$10$9j1ebw8oL1KePdzyNY7aJeqLj.bLnfu3j0fxQS7QVEHlCZbte1wNm', '/pingpong_game/public/avatars/1.jpg', 0, 0, 0),
-(2, 'Maria', 'maria456', '$2y$10$BnV2eBtipMRnoDOimV/rM.e8an/y8ENy./JtK1VYYpFRlYzZnYQL.', '/pingpong_game/public/images/default_avatar.png', 0, 0, 0),
-(4, 'Adrian', 'adrian2304', '$2y$10$4JQNSSkpwAbpuok0jeU3jed2EIf1REzkICAIWJQeEt9.CUWnLpHfi', '/pingpong_game/public/images/default_avatar.png', 0, 0, 0),
-(5, 'Jesus', 'jesus087', '$2y$10$xEepf0oGLktoZEpaF840aexxHl8FLsi4BSPTlhpaQIOw2J8Ppbdd.', '/pingpong_game/public/images/default_avatar.png', 0, 0, 0);
+(1, 'Juan', 'juan123', '$2y$10$9j1ebw8oL1KePdzyNY7aJeqLj.bLnfu3j0fxQS7QVEHlCZbte1wNm', '../../public/avatars/1.jpg', 0, 0, 0),
+(2, 'Maria', 'maria456', '$2y$10$BnV2eBtipMRnoDOimV/rM.e8an/y8ENy./JtK1VYYpFRlYzZnYQL.', '../../public/images/default_avatar.png', 0, 0, 0),
+(4, 'Adrian', 'adrian2304', '$2y$10$4JQNSSkpwAbpuok0jeU3jed2EIf1REzkICAIWJQeEt9.CUWnLpHfi', '../../public/images/default_avatar.png', 0, 0, 0),
+(5, 'Jesus', 'jesus087', '$2y$10$xEepf0oGLktoZEpaF840aexxHl8FLsi4BSPTlhpaQIOw2J8Ppbdd.', '../../public/images/default_avatar.png', 0, 0, 0);
 
 --
 -- Índices para tablas volcadas
