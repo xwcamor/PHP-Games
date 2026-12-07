@@ -25,26 +25,6 @@ A centralized collection of 11 independent PHP games. Each project is kept in it
 
 Some games may require their own database or additional configuration. Check the files and instructions inside each game's folder before running it.
 
-## Repository structure
-
-```text
-php_games/
-├── index.php
-├── README.md
-└── games/
-    ├── bomberman/
-    ├── arkanoid/
-    ├── pacman/
-    ├── pinpong/
-    ├── seabattle/
-    ├── sudoku/
-    ├── flappy/
-    ├── road_fighter/
-    ├── memorama/
-    ├── tic-tac-toe/
-    └── shooter/
-```
-
 ## Source repositories
 
 The original repositories remain separate and unchanged. This repository contains a consolidated copy of their projects.

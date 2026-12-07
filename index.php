@@ -4,16 +4,16 @@ $games = [
     ['title' => 'Arkanoid', 'path' => 'games/arkanoid/'],
     ['title' => 'Pac-Man', 'path' => 'games/pacman/'],
     ['title' => 'Ping Pong', 'path' => 'games/pinpong/'],
-    ['title' => 'Batalla naval', 'path' => 'games/seabattle/'],
+    ['title' => 'Sea Battle', 'path' => 'games/seabattle/'],
     ['title' => 'Sudoku', 'path' => 'games/sudoku/'],
     ['title' => 'Flappy Bird', 'path' => 'games/flappy/'],
     ['title' => 'Road Fighter', 'path' => 'games/road_fighter/'],
     ['title' => 'Memorama', 'path' => 'games/memorama/'],
-    ['title' => 'Tres en raya', 'path' => 'games/tic-tac-toe/'],
+    ['title' => 'Tic-Tac-Toe', 'path' => 'games/tic-tac-toe/'],
     ['title' => 'Shooter', 'path' => 'games/shooter/'],
 ];
 ?><!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,13 +29,13 @@ $games = [
   </style>
 </head>
 <body><main>
-  <header><h1>🎮 PHP Games</h1><p>Una colección de juegos web independientes.</p></header>
+  <header><h1>🎮 PHP Games</h1><p>A collection of independent web games.</p></header>
   <section class="grid">
     <?php foreach ($games as $game): ?>
       <a class="card" href="<?= htmlspecialchars($game['path'], ENT_QUOTES, 'UTF-8') ?>">
-        <div class="emoji">🕹️</div><h2><?= htmlspecialchars($game['title'], ENT_QUOTES, 'UTF-8') ?></h2><span>Abrir proyecto →</span>
+        <div class="emoji">🕹️</div><h2><?= htmlspecialchars($game['title'], ENT_QUOTES, 'UTF-8') ?></h2><span>Open game →</span>
       </a>
     <?php endforeach; ?>
   </section>
-  <footer>11 proyectos PHP independientes · Código y recursos originales</footer>
+  <footer>11 independent PHP projects · Original code and assets</footer>
 </main></body></html>
