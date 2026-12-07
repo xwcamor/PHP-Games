@@ -1,0 +1,172 @@
+name: Temporary PHP Games final validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/temporary-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mysqli, pdo_mysql, mbstring, fileinfo
+          coverage: none
+
+      - name: Validate PHP syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=$(find games -type f -name '*.php' | wc -l)
+          echo "Linting $count PHP files"
+          find games -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+          echo "PHP syntax validation passed."
+
+      - name: Validate JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find games -type f -name '*.js' -print0)
+          echo "JavaScript syntax validation passed."
+
+      - name: Import all game databases
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' sql; do
+            echo "Importing $sql"
+            mysql --protocol=TCP -h127.0.0.1 -P3306 -uroot -proot < "$sql"
+            count=$((count + 1))
+          done < <(find games -type f -path '*/database/*.sql' -print0 | sort -z)
+          echo "Imported $count SQL files"
+          test "$count" -eq 11
+
+      - name: Verify required tables
+        shell: bash
+        run: |
+          set -euo pipefail
+          assert_table() {
+            local db="$1"
+            local table="$2"
+            local found
+            found=$(mysql --protocol=TCP -h127.0.0.1 -P3306 -uroot -proot -Nse \
+              "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$db' AND table_name='$table'")
+            if [ "$found" != "1" ]; then
+              echo "Missing table: $db.$table"
+              exit 1
+            fi
+          }
+          assert_table juego_arkanoid_db usuarios
+          assert_table bomberman_db users
+          assert_table flappybird users
+          assert_table flappybird scores
+          assert_table memorama_db users
+          assert_table juego_db users
+          assert_table pingpong_db usuarios
+          assert_table road_fighter users
+          assert_table seabattle_db users
+          assert_table seabattle_db games
+          assert_table juegos usuarios
+          assert_table juegos puntajes
+          assert_table sudoku_game users
+          assert_table tic_tac_toe users
+          assert_table tic_tac_toe games
+          echo "Required database tables are present."
+
+      - name: Smoke-test application database connections
+        shell: bash
+        env:
+          PHP_GAMES_DB_HOST: 127.0.0.1
+          PHP_GAMES_DB_USER: root
+          PHP_GAMES_DB_PASSWORD: root
+        run: |
+          set -euo pipefail
+          php -r 'require "games/arkanoid/config_db.php"; if (!($conn instanceof mysqli)) exit(1);'
+          php -r 'require "games/bomberman/inc/db.php"; if (!($pdo instanceof PDO)) exit(1);'
+          php -r 'require "games/flappy/config/database.php"; if (!($conn instanceof mysqli)) exit(1);'
+          php -r 'require "games/memorama/index.php"; if (!($pdo instanceof PDO)) exit(1);'
+          php -r 'require "games/pacman/config/database.php"; $db=(new Database())->getConnection(); if (!($db instanceof PDO)) exit(1);'
+          php -r 'require "games/pinpong/config/database.php"; if (!($conn instanceof mysqli)) exit(1);'
+          php -r 'require "games/road_fighter/db.php"; if (!($conn instanceof mysqli)) exit(1);'
+          php -r 'require "games/seabattle/includes/db.php"; if (!($pdo instanceof PDO)) exit(1);'
+          php -r 'require "games/shooter/conexion.php"; if (!($conn instanceof mysqli)) exit(1);'
+          php -r 'require "games/sudoku/db.php"; if (!($pdo instanceof PDO)) exit(1);'
+          php -r 'require "games/tic-tac-toe/config/db.php"; if (!($conn instanceof mysqli)) exit(1);'
+          echo "All 11 application database connections are working."
+
+      - name: Smoke-test Ping Pong HTTP entry and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -S 127.0.0.1:8080 -t . > /tmp/php-games-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8080/games/pinpong/; then
+              break
+            fi
+            sleep 1
+          done
+
+          headers=$(curl -sSI http://127.0.0.1:8080/games/pinpong/)
+          echo "$headers" | grep -Eqi 'Location: app/views/login.php'
+
+          page=$(curl -fsS http://127.0.0.1:8080/games/pinpong/app/views/login.php)
+          echo "$page" | grep -q 'PING PONG RETRO'
+          echo "$page" | grep -q '../controllers/LoginController.php'
+          echo "$page" | grep -q '../../public/css/login.css'
+
+          register=$(curl -fsS http://127.0.0.1:8080/games/pinpong/app/views/register.php)
+          echo "$register" | grep -q '../controllers/RegisterController.php'
+
+          curl -fsS http://127.0.0.1:8080/games/pinpong/public/css/login.css > /dev/null
+          curl -fsS http://127.0.0.1:8080/games/pinpong/public/css/game.css > /dev/null
+          curl -fsS http://127.0.0.1:8080/games/pinpong/public/js/game.js > /dev/null
+          curl -fsS http://127.0.0.1:8080/games/pinpong/public/sounds/bounce.mp3 > /dev/null
+          echo "Ping Pong login, registration, styles, script, and sound assets are reachable."
+
+      - name: Verify repository consolidation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find games -type d -name .git -print -quit | grep -q .; then
+            echo "Nested Git repositories were found."
+            exit 1
+          fi
+          if grep -R -E 'github\.com/xwcamor/game_(bomberman|arkanoid|pacman|pinpong|seabattle|sudoku|flappy|road_fighter|memorama|tic-tac-toe|shooter)' README.md index.php games; then
+            echo "A game still references an original repository."
+            exit 1
+          fi
+          if grep -R -F '/pingpong_game/' games/pinpong --exclude='README.md' --exclude='*.sql'; then
+            echo "A live Ping Pong file still references the old standalone URL."
+            exit 1
+          fi
+          echo "No nested repositories or legacy Ping Pong paths found."
