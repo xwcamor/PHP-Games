@@ -1,0 +1,39 @@
+name: Temporary PHP syntax review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/php-lint-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+      - name: Lint every PHP file
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find games -type f -name '*.php' -print0)
+          echo "Checking ${#files[@]} PHP files"
+          failed=0
+          for file in "${files[@]}"; do
+            if ! php -l "$file"; then
+              failed=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi
+          echo "All PHP files passed syntax validation."
