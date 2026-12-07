@@ -10,4 +10,4 @@ A PHP and JavaScript canvas driving game.
 4. To override the connection, set `PHP_GAMES_DB_HOST`, `PHP_GAMES_DB_USER`, and `PHP_GAMES_DB_PASSWORD` in the PHP server environment.
 5. Open the game folder, create an account through `register.php`, and play.
 
-New passwords are hashed. Existing accounts that still contain the old plain-text password format are upgraded to a password hash after a successful login.
+New passwords are hashed. Existing accounts that still contain the old plain-text password format are upgraded to a password hash after a successful login. When upgrading an existing installation, import `database/db.sql` again first; its `ALTER TABLE` statement expands the old password column to 255 characters without deleting users.
