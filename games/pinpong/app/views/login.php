@@ -1,28 +1,29 @@
 <?php
+declare(strict_types=1);
+
 session_start();
-$error = isset($_GET["error"]) ? $_GET["error"] : "";
+$error = (string) ($_GET['error'] ?? '');
 ?>
 
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ping Pong - Retro Game</title>
-    <link rel="stylesheet" href="/pingpong_game/public/css/login.css">
+    <link rel="stylesheet" href="../../public/css/login.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
     <div class="login-container">
-        <!-- Título del juego -->
         <h1 class="login-title">PING PONG RETRO</h1>
 
-        <!-- Formulario de inicio de sesión -->
-        <form action="/pingpong_game/app/controllers/LoginController.php" method="POST">
+        <form action="../controllers/LoginController.php" method="POST">
             <div class="input-group">
-                <input type="text" name="nombre_usuario" class="login-input" placeholder="Usuario" required>
+                <input type="text" name="nombre_usuario" class="login-input" placeholder="Usuario" autocomplete="username" required>
             </div>
             <div class="input-group">
-                <input type="password" name="contrasena" class="login-input" placeholder="Contraseña" required>
+                <input type="password" name="contrasena" class="login-input" placeholder="Contraseña" autocomplete="current-password" required>
             </div>
             <button type="submit" class="btn-login">Iniciar Sesión</button>
         </form>
@@ -33,7 +34,7 @@ $error = isset($_GET["error"]) ? $_GET["error"] : "";
     </div>
 
     <script>
-        let errorMsg = "<?= htmlspecialchars($error) ?>";
+        const errorMsg = <?= json_encode($error, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
         if (errorMsg) {
             Swal.fire({
                 icon: 'error',
@@ -42,32 +43,6 @@ $error = isset($_GET["error"]) ? $_GET["error"] : "";
                 confirmButtonColor: '#d33'
             });
         }
-
-        document.querySelector("form").addEventListener("submit", function(event) {
-            let usuario = document.querySelector("[name='nombre_usuario']").value.trim();
-            let contrasena = document.querySelector("[name='contrasena']").value.trim();
-
-            if (!usuario || !contrasena) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Campos vacíos',
-                    text: 'Por favor, completa todos los campos.',
-                    confirmButtonColor: '#d33'
-                });
-                event.preventDefault();
-            }
-        });
     </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
