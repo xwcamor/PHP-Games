@@ -11,9 +11,6 @@ $dbName = 'road_fighter';
 try {
     $conn = new mysqli($dbHost, $dbUser, $dbPass, $dbName);
     $conn->set_charset('utf8mb4');
-
-    // Upgrade databases created before password hashes were widened to 255 characters.
-    $conn->query('ALTER TABLE users MODIFY password VARCHAR(255) NOT NULL');
 } catch (mysqli_sql_exception $exception) {
     error_log('Road Fighter database connection failed: ' . $exception->getMessage());
     http_response_code(500);
