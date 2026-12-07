@@ -1,90 +1,126 @@
 <?php
-session_start();
-require_once '../includes/db.php';
-require_once '../includes/game_logic_functions.php'; // Necesitarás este archivo
+declare(strict_types=1);
 
-header('Content-Type: application/json');
+session_start();
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/game_logic_functions.php';
+
+header('Content-Type: application/json; charset=utf-8');
+
+function respond(int $status, array $payload): void
+{
+    http_response_code($status);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['error' => 'No autenticado']);
-    exit;
+    respond(401, ['error' => 'Not authenticated.']);
 }
-if (!defined('BOARD_SIZE')) define('BOARD_SIZE', 10);
-$ships_config_from_game = [ /* Copiar de game.php o centralizar */
-    ['name' => 'Portaaviones', 'size' => 5, 'count' => 1],
-    ['name' => 'Acorazado', 'size' => 4, 'count' => 1],
-    ['name' => 'Crucero', 'size' => 3, 'count' => 1],
-    ['name' => 'Submarino', 'size' => 3, 'count' => 1],
-    ['name' => 'Destructor', 'size' => 2, 'count' => 1]
-];
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    respond(405, ['error' => 'Method not allowed.']);
+}
 
 $data = json_decode(file_get_contents('php://input'), true);
-$game_id = $data['game_id'] ?? null;
-$row = $data['row'] ?? null;
-$col = $data['col'] ?? null;
+$gameId = filter_var($data['game_id'] ?? null, FILTER_VALIDATE_INT);
+$row = filter_var($data['row'] ?? null, FILTER_VALIDATE_INT);
+$col = filter_var($data['col'] ?? null, FILTER_VALIDATE_INT);
 
-if ($game_id === null || $row === null || $col === null) {
-    echo json_encode(['error' => 'Faltan parámetros.']);
-    exit;
+if ($gameId === false || $gameId === null || $row === false || $row === null ||
+    $col === false || $col === null || $row < 0 || $row >= BOARD_SIZE ||
+    $col < 0 || $col >= BOARD_SIZE) {
+    respond(400, ['error' => 'Invalid game or shot coordinates.']);
 }
 
-$user_id = $_SESSION['user_id'];
-$stmt = $pdo->prepare("SELECT * FROM games WHERE id = ? AND user_id = ?");
-$stmt->execute([$game_id, $user_id]);
-$game = $stmt->fetch(PDO::FETCH_ASSOC);
+$userId = (int) $_SESSION['user_id'];
+$stmt = $pdo->prepare("SELECT * FROM games WHERE id = ? AND user_id = ? LIMIT 1");
+$stmt->execute([$gameId, $userId]);
+$game = $stmt->fetch();
 
 if (!$game || $game['status'] !== 'playing' || $game['current_turn'] !== 'player') {
-    echo json_encode(['error' => 'Juego no válido o no es tu turno.']);
-    exit;
+    respond(409, ['error' => 'The game is not active or it is not your turn.']);
 }
 
-$opponent_board_layout = json_decode($game['opponent_board'], true); // Barcos de la IA
-$player_shots_on_ai = json_decode($game['player_shots'], true); // Disparos del jugador a la IA
+$opponentBoard = json_decode($game['opponent_board'], true);
+$playerShots = json_decode($game['player_shots'], true);
+$playerBoard = json_decode($game['player_board'], true);
+$opponentShots = json_decode($game['opponent_shots'], true);
 
-if (isset($player_shots_on_ai[$row][$col])) {
-    echo json_encode(['error' => 'Ya has disparado a esta celda.']);
-    exit;
+foreach ([$opponentBoard, $playerShots, $playerBoard, $opponentShots] as $board) {
+    if (!is_array($board) || count($board) !== BOARD_SIZE) {
+        respond(500, ['error' => 'Stored game data is invalid.']);
+    }
 }
 
-// Procesar disparo del jugador
-$player_shot_result = process_shot($opponent_board_layout, $player_shots_on_ai, $row, $col, $ships_config_from_game, "opponent");
-$player_shots_on_ai = $player_shot_result['updated_shots_board']; // Tablero de disparos actualizado
-
-$response = ['player_shot_outcome' => $player_shot_result];
-
-if ($player_shot_result['win']) {
-    $stmt = $pdo->prepare("UPDATE games SET player_shots = ?, status = 'player_won', current_turn = 'none' WHERE id = ?");
-    $stmt->execute([json_encode($player_shots_on_ai), $game_id]);
-    echo json_encode($response);
-    exit;
+if (isset($playerShots[$row][$col])) {
+    respond(409, ['error' => 'You have already fired at this cell.']);
 }
 
-// Turno de la IA
-$player_board_layout = json_decode($game['player_board'], true); // Barcos del jugador
-$ai_shots_on_player = json_decode($game['opponent_shots'], true); // Disparos de la IA al jugador
+$shipsConfig = [
+    ['name' => 'Carrier', 'size' => 5, 'count' => 1],
+    ['name' => 'Battleship', 'size' => 4, 'count' => 1],
+    ['name' => 'Cruiser', 'size' => 3, 'count' => 1],
+    ['name' => 'Submarine', 'size' => 3, 'count' => 1],
+    ['name' => 'Destroyer', 'size' => 2, 'count' => 1],
+];
 
-$ai_turn_coords = select_ai_shot_target($ai_shots_on_player); // La IA elige dónde disparar
-$ai_shot_result = process_shot($player_board_layout, $ai_shots_on_player, $ai_turn_coords['row'], $ai_turn_coords['col'], $ships_config_from_game, "player");
-$ai_shots_on_player = $ai_shot_result['updated_shots_board'];
+$playerShot = process_shot($opponentBoard, $playerShots, $row, $col, $shipsConfig, 'opponent');
+$playerShots = $playerShot['updated_shots_board'];
 
-$response['ai_shot_outcome'] = $ai_shot_result;
-// Añadir coordenadas del disparo de la IA a la respuesta para que el cliente sepa dónde fue
-$response['ai_shot_outcome']['row'] = $ai_turn_coords['row'];
-$response['ai_shot_outcome']['col'] = $ai_turn_coords['col'];
+if ($playerShot['win']) {
+    $stmt = $pdo->prepare(
+        "UPDATE games
+         SET player_shots = ?, status = 'player_won', current_turn = 'none'
+         WHERE id = ? AND user_id = ? AND status = 'playing'"
+    );
+    $stmt->execute([json_encode($playerShots, JSON_THROW_ON_ERROR), $gameId, $userId]);
 
-
-$current_game_status = 'playing';
-$next_turn = 'player';
-
-if ($ai_shot_result['win']) { // La IA ganó (jugador perdió)
-    $current_game_status = 'opponent_won';
-    $next_turn = 'none';
-    $response['ai_shot_outcome']['loss'] = true; // Indica al cliente que el jugador perdió
+    respond(200, ['player_shot_outcome' => $playerShot]);
 }
 
-$stmt = $pdo->prepare("UPDATE games SET player_shots = ?, opponent_shots = ?, status = ?, current_turn = ? WHERE id = ?");
-$stmt->execute([json_encode($player_shots_on_ai), json_encode($ai_shots_on_player), $current_game_status, $next_turn, $game_id]);
+$aiTarget = select_ai_shot_target($opponentShots);
+if ($aiTarget === null) {
+    respond(500, ['error' => 'No available target remains for the computer player.']);
+}
 
-echo json_encode($response);
-?>
+$aiShot = process_shot(
+    $playerBoard,
+    $opponentShots,
+    $aiTarget['row'],
+    $aiTarget['col'],
+    $shipsConfig,
+    'player'
+);
+$opponentShots = $aiShot['updated_shots_board'];
+$aiShot['row'] = $aiTarget['row'];
+$aiShot['col'] = $aiTarget['col'];
+
+$gameStatus = $aiShot['win'] ? 'opponent_won' : 'playing';
+$nextTurn = $aiShot['win'] ? 'none' : 'player';
+if ($aiShot['win']) {
+    $aiShot['loss'] = true;
+}
+
+$stmt = $pdo->prepare(
+    "UPDATE games
+     SET player_shots = ?, opponent_shots = ?, status = ?, current_turn = ?
+     WHERE id = ? AND user_id = ? AND status = 'playing'"
+);
+$stmt->execute([
+    json_encode($playerShots, JSON_THROW_ON_ERROR),
+    json_encode($opponentShots, JSON_THROW_ON_ERROR),
+    $gameStatus,
+    $nextTurn,
+    $gameId,
+    $userId,
+]);
+
+if ($stmt->rowCount() !== 1) {
+    respond(409, ['error' => 'The game changed while processing this shot. Refresh and try again.']);
+}
+
+respond(200, [
+    'player_shot_outcome' => $playerShot,
+    'ai_shot_outcome' => $aiShot,
+]);
