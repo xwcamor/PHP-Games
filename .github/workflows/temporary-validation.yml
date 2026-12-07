@@ -165,8 +165,9 @@ jobs:
             echo "A game still references an original repository."
             exit 1
           fi
-          if grep -R -F '/pingpong_game/' games/pinpong --exclude='README.md' --exclude='*.sql'; then
-            echo "A live Ping Pong file still references the old standalone URL."
+          if grep -R -F '/pingpong_game/' games/pinpong --exclude='README.md' --exclude='*.sql' --exclude='profile.php'; then
+            echo "A live Ping Pong asset or route still references the old standalone URL."
             exit 1
           fi
-          echo "No nested repositories or legacy Ping Pong paths found."
+          grep -q "str_starts_with(\$avatarPath, '/pingpong_game/')" games/pinpong/app/views/profile.php
+          echo "No nested repositories or active legacy Ping Pong paths found."
