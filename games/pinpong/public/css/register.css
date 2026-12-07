@@ -1,6 +1,6 @@
 /* Estilos generales */
 body {
-  background-image: url("/pingpong_game/public/images/fondo_lobby.png");
+  background-image: url("../images/fondo_lobby.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
