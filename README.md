@@ -25,6 +25,6 @@ A centralized collection of 11 independent PHP games. Each project is kept in it
 
 Some games may require their own database or additional configuration. Check the files and instructions inside each game's folder before running it.
 
-## Source repositories
+## Standalone collection
 
-The original repositories remain separate and unchanged. This repository contains a consolidated copy of their projects.
+All 11 games are stored directly in this repository as independent projects. The original source repositories are not required to run this collection.
