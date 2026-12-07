@@ -23,7 +23,7 @@ A centralized collection of 11 independent PHP games. Each project is kept in it
 3. Open `http://localhost/php_games/` in your browser.
 4. Select a game from the collection.
 
-Some games may require their own database or additional configuration. Check the files and instructions inside each game's folder before running it.
+Each game is an independent project and may use its own MySQL database. Before launching a game, check its folder for a README and import the SQL file in its `database/` directory when required. Database names and connection credentials are project-specific, so check the relevant PHP database configuration before running the game.
 
 ## Standalone collection
 
