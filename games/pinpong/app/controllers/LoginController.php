@@ -1,42 +1,46 @@
 <?php
+declare(strict_types=1);
+
 session_start();
-require_once __DIR__ . "/../../config/database.php";
+require_once __DIR__ . '/../../config/database.php';
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $usuario = trim($_POST["nombre_usuario"]);
-    $password = trim($_POST["contrasena"]);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../views/login.php');
+    exit;
+}
 
-    if (empty($usuario) || empty($password)) {
-        header("Location: /pingpong_game/app/views/login.php?error=Usuario no registrado");
-        exit();
+$username = trim((string) ($_POST['nombre_usuario'] ?? ''));
+$password = (string) ($_POST['contrasena'] ?? '');
 
-    }
+if ($username === '' || $password === '') {
+    header('Location: ../views/login.php?error=' . rawurlencode('Completa todos los campos'));
+    exit;
+}
 
-    $sql = "SELECT id, nombre, contrasena FROM usuarios WHERE nombre_usuario = ?";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $usuario);
+try {
+    $stmt = $conn->prepare(
+        'SELECT id, nombre, contrasena FROM usuarios WHERE nombre_usuario = ? LIMIT 1'
+    );
+    $stmt->bind_param('s', $username);
     $stmt->execute();
     $result = $stmt->get_result();
-    
-    if ($result->num_rows > 0) {
-        $user = $result->fetch_assoc();
-        if (password_verify($password, $user["contrasena"])) {
-            $_SESSION["usuario_id"] = $user["id"];
-            $_SESSION["usuario_nombre"] = $user["nombre"];
-            header("Location: /pingpong_game/app/views/lobby.php");
-            exit();
-        } else {
-            header("Location: /pingpong_game/app/views/login.php?error=Contraseña incorrecta");
-            exit();
-        }
-    } else {
-        header("Location: /pingpong_game/app/views/login.php?error=Usuario no registrado");
-        exit();
+    $user = $result->fetch_assoc();
+    $stmt->close();
+    $conn->close();
+
+    if (!$user || !password_verify($password, $user['contrasena'])) {
+        header('Location: ../views/login.php?error=' . rawurlencode('Usuario o contraseña incorrectos'));
+        exit;
     }
+
+    session_regenerate_id(true);
+    $_SESSION['usuario_id'] = (int) $user['id'];
+    $_SESSION['usuario_nombre'] = $user['nombre'];
+
+    header('Location: ../views/lobby.php');
+    exit;
+} catch (mysqli_sql_exception $exception) {
+    error_log('Ping Pong login failed: ' . $exception->getMessage());
+    header('Location: ../views/login.php?error=' . rawurlencode('No se pudo iniciar sesión'));
+    exit;
 }
-?>
-
-
-
-
-
