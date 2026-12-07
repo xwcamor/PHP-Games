@@ -1,53 +1,34 @@
 <?php
-// Configuración de la base de datos
-define('DB_HOST', 'localhost'); // Servidor de la base de datos (usualmente localhost)
-define('DB_USER', 'root');    // Usuario de la base de datos (cambia esto)
-define('DB_PASS', '1234'); // Contraseña del usuario (cambia esto si tienes una)
-define('DB_NAME', 'juego_arkanoid_db'); // Nombre de la base de datos
+declare(strict_types=1);
 
-// Crear conexión
-$conn = new mysqli(DB_HOST, DB_USER, DB_PASS);
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// Verificar conexión
-if ($conn->connect_error) {
-    die("Conexión inicial fallida: " . $conn->connect_error);
+define('DB_HOST', getenv('PHP_GAMES_DB_HOST') ?: '127.0.0.1');
+define('DB_USER', getenv('PHP_GAMES_DB_USER') ?: 'root');
+define('DB_PASS', getenv('PHP_GAMES_DB_PASSWORD') ?: '');
+define('DB_NAME', 'juego_arkanoid_db');
+
+try {
+    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS);
+    $conn->set_charset('utf8mb4');
+
+    $conn->query(
+        'CREATE DATABASE IF NOT EXISTS ' . DB_NAME .
+        ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+    );
+    $conn->select_db(DB_NAME);
+
+    $conn->query(
+        "CREATE TABLE IF NOT EXISTS usuarios (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            nombre_usuario VARCHAR(50) NOT NULL UNIQUE,
+            email VARCHAR(100) NOT NULL UNIQUE,
+            contrasena VARCHAR(255) NOT NULL,
+            fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+} catch (mysqli_sql_exception $exception) {
+    error_log('Arkanoid database initialization failed: ' . $exception->getMessage());
+    http_response_code(500);
+    exit('Database initialization failed. Check the Arkanoid database settings.');
 }
-
-// Crear la base de datos si no existe
-$sql_create_db = "CREATE DATABASE IF NOT EXISTS " . DB_NAME . " CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
-if (!$conn->query($sql_create_db)) {
-    die("Error al crear la base de datos: " . $conn->error);
-}
-
-// Seleccionar la base de datos
-$conn->select_db(DB_NAME);
-
-// Verificar conexión después de seleccionar la BD
-if ($conn->connect_error) {
-    die("Conexión fallida a la base de datos " . DB_NAME . ": " . $conn->connect_error);
-}
-
-// Establecer el charset a utf8mb4 para soportar una amplia gama de caracteres
-if (!$conn->set_charset("utf8mb4")) {
-    // printf("Error cargando el conjunto de caracteres utf8mb4: %s\n", $conn->error);
-    // Considera cómo manejar este error. Para este ejemplo, no detendremos la ejecución.
-}
-
-// Crear tabla de usuarios si no existe
-$sql_create_table = "CREATE TABLE IF NOT EXISTS usuarios (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nombre_usuario VARCHAR(50) NOT NULL UNIQUE,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    contrasena VARCHAR(255) NOT NULL, -- Para contraseñas hasheadas
-    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
-
-if (!$conn->query($sql_create_table)) {
-    die("Error al crear la tabla 'usuarios': " . $conn->error);
-}
-
-// (Opcional) Puedes definir una función para cerrar la conexión si la usas frecuentemente.
-// function cerrarConexion($conexion) {
-//     $conexion->close();
-// }
-?> 
