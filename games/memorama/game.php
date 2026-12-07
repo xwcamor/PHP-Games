@@ -168,7 +168,7 @@ a:hover {
 </head>
 <body>
 <div id="user-info">
-    <h2>Bienvenido, <?= $_SESSION["username"] ?></h2>
+    <h2>Bienvenido, <?= htmlspecialchars((string) $_SESSION["username"], ENT_QUOTES, "UTF-8") ?></h2>
     <a href="logout.php">Cerrar sesión</a>
 </div>
 
