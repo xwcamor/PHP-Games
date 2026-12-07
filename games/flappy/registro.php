@@ -7,7 +7,7 @@ error_reporting(E_ALL);
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 // Conexión a la base de datos
-$conn = new mysqli('localhost', 'root', '1234', 'flappybird');
+require_once __DIR__ . '/config/database.php';
 
 $mensaje = ""; // Variable para mostrar mensajes
 
