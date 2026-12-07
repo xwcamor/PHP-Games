@@ -1,51 +1,70 @@
 <?php
+declare(strict_types=1);
+
 session_start();
 if (!isset($_SESSION['usuario_id'])) {
-    header("Location: /pingpong_game/app/views/login.php");
-    exit();
+    header('Location: login.php');
+    exit;
 }
 
-// Conexión a la base de datos
-require_once __DIR__ . "/../../config/database.php";
+require_once __DIR__ . '/../../config/database.php';
 
-// Obtener datos del usuario
-$usuario_id = $_SESSION['usuario_id'];
-$query = "SELECT nombre, avatar, victorias, derrotas, partidas_jugadas FROM usuarios WHERE id = ?";
-$stmt = $conn->prepare($query);
-$stmt->bind_param("i", $usuario_id);
+$userId = (int) $_SESSION['usuario_id'];
+$stmt = $conn->prepare(
+    'SELECT nombre, avatar, victorias, derrotas, partidas_jugadas FROM usuarios WHERE id = ?'
+);
+$stmt->bind_param('i', $userId);
 $stmt->execute();
 $result = $stmt->get_result();
-$usuario = $result->fetch_assoc();
+$user = $result->fetch_assoc();
+$stmt->close();
+$conn->close();
+
+if (!$user) {
+    $_SESSION = [];
+    session_destroy();
+    header('Location: login.php');
+    exit;
+}
+
+$avatarPath = (string) ($user['avatar'] ?? '');
+if ($avatarPath === '') {
+    $avatarPath = '../../public/images/default_avatar.png';
+} elseif (str_starts_with($avatarPath, '/pingpong_game/')) {
+    // Convert avatar URLs stored by the original standalone repository.
+    $avatarPath = '../../' . substr($avatarPath, strlen('/pingpong_game/'));
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Perfil de <?= htmlspecialchars($usuario['nombre']) ?></title>
-    <link rel="stylesheet" href="/pingpong_game/public/css/profile.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de <?= htmlspecialchars((string) $user['nombre'], ENT_QUOTES, 'UTF-8') ?></title>
+    <link rel="stylesheet" href="../../public/css/profile.css">
 </head>
 <body>
     <div class="profile-container">
-        <h1 class="profile-title">Perfil de <?= htmlspecialchars($usuario['nombre']) ?></h1>
+        <h1 class="profile-title">Perfil de <?= htmlspecialchars((string) $user['nombre'], ENT_QUOTES, 'UTF-8') ?></h1>
 
         <div class="avatar-container">
-            <img src="<?= htmlspecialchars($usuario['avatar']) ?>" alt="Avatar de <?= htmlspecialchars($usuario['nombre']) ?>" class="avatar">
-            <form action="/pingpong_game/app/controllers/update_avatar.php" method="POST" enctype="multipart/form-data">
+            <img src="<?= htmlspecialchars($avatarPath, ENT_QUOTES, 'UTF-8') ?>" alt="Avatar de <?= htmlspecialchars((string) $user['nombre'], ENT_QUOTES, 'UTF-8') ?>" class="avatar">
+            <form action="../controllers/update_avatar.php" method="POST" enctype="multipart/form-data">
                 <label for="avatarUpload" class="btn-upload">Cambiar Avatar</label>
-                <input type="file" id="avatarUpload" name="avatar" accept="image/*">
+                <input type="file" id="avatarUpload" name="avatar" accept="image/jpeg,image/png" required>
                 <button type="submit" class="btn-save">Guardar Cambios</button>
             </form>
         </div>
 
         <div class="stats-container">
             <h2>Estadísticas</h2>
-            <p>🏆 **Victorias:** <?= htmlspecialchars($usuario['victorias']) ?></p>
-            <p>🔴 **Derrotas:** <?= htmlspecialchars($usuario['derrotas']) ?></p>
-            <p>🎮 **Partidas Jugadas:** <?= htmlspecialchars($usuario['partidas_jugadas']) ?></p>
+            <p>🏆 <strong>Victorias:</strong> <?= (int) $user['victorias'] ?></p>
+            <p>🔴 <strong>Derrotas:</strong> <?= (int) $user['derrotas'] ?></p>
+            <p>🎮 <strong>Partidas Jugadas:</strong> <?= (int) $user['partidas_jugadas'] ?></p>
         </div>
 
-        <a href="/pingpong_game/app/views/lobby.php" class="btn-lobby">Volver al Lobby</a>
+        <a href="lobby.php" class="btn-lobby">Volver al Lobby</a>
     </div>
 </body>
 </html>
